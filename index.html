@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bujo notes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23c98e1f'/%3E%3Ctext x='50' y='50' font-family='system-ui, -apple-system, sans-serif' font-size='60' font-weight='700' fill='%23f7f3ea' text-anchor='middle' dominant-baseline='central'%3EB%3C/text%3E%3C/svg%3E">
+  <style>
+    @layer tokens, base, components;
+
+    @layer tokens {
+      :root {
+        color-scheme: light dark;
+
+        /* bujo warm paper & ink */
+        --desk: #dcd7c7;
+        --paper: #f7f3ea;
+        --paper-elevated: rgba(255, 255, 255, 0.55);
+        --dot-color: rgba(70, 82, 99, 0.16);
+        --ink: #2c3a47;
+        --ink-soft: #6f7a85;
+        --ink-dimmed: rgba(44, 58, 71, 0.18);
+        --rule: rgba(70, 82, 99, 0.2);
+        --accent: #b37812;
+        --accent-soft: color-mix(in srgb, #c98e1f 20%, transparent);
+        --shadow-page: 0 18px 50px rgba(40, 40, 30, 0.22), inset 26px 0 40px -32px rgba(60, 55, 40, 0.55);
+        --shadow-float: 0 8px 24px rgba(30, 28, 22, 0.16), 0 1px 4px rgba(30, 28, 22, 0.08);
+        --toolbar-bg: #fffdf8;
+
+        /* Aesthetic Notion highlight palette */
+        --do-bg: #ddebf1;
+        --do-fg: #0a5f85;
+        --do-border: #a5cde0;
+
+        --keep-bg: #ddedea;
+        --keep-fg: #0c665a;
+        --keep-border: #a1d1c8;
+
+        --park-bg: #eae4f2;
+        --park-fg: #6940a5;
+        --park-border: #cbb9e6;
+
+        --trash-bg: #e3e2e0;
+        --trash-fg: #63625f;
+        --trash-border: #c9c7c2;
+
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-serif: 'Georgia', 'Times New Roman', serif;
+        --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --desk: #181613;
+          --paper: #22201c;
+          --paper-elevated: rgba(255, 255, 255, 0.05);
+          --dot-color: rgba(235, 226, 206, 0.11);
+          --ink: #ece6d8;
+          --ink-soft: #9f988a;
+          --ink-dimmed: rgba(236, 230, 216, 0.18);
+          --rule: rgba(235, 226, 206, 0.16);
+          --accent: #e5ad42;
+          --accent-soft: color-mix(in srgb, #e5ad42 22%, transparent);
+          --shadow-page: 0 20px 52px rgba(0, 0, 0, 0.55), inset 26px 0 40px -32px rgba(0, 0, 0, 0.65);
+          --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.45);
+          --toolbar-bg: #2c2924;
+
+          /* Aesthetic Notion dark highlight palette */
+          --do-bg: #163a4d;
+          --do-fg: #72bfeb;
+          --do-border: #265c78;
+
+          --keep-bg: #1a3833;
+          --keep-fg: #62cbb8;
+          --keep-border: #2b5c54;
+
+          --park-bg: #2c2044;
+          --park-fg: #b896ec;
+          --park-border: #4b3972;
+
+          --trash-bg: #30302e;
+          --trash-fg: #a3a29d;
+          --trash-border: #4a4945;
+        }
+      }
+    }
+
+    @layer base {
+      html {
+        font-family: var(--font-sans);
+        color: var(--ink);
+        background: var(--desk);
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: clamp(16px, 3vw, 34px) clamp(12px, 3vw, 24px) 72px;
+        background: var(--desk);
+        line-height: 1.6;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      :where(button, input):focus-visible {
+        outline: 2.5px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+    }
+
+    @layer components {
+      .notebook-page {
+        inline-size: min(100%, 760px);
+        min-block-size: min(88dvh, 880px);
+        padding: clamp(24px, 4vw, 40px) clamp(20px, 5vw, 52px) 44px;
+        background-color: var(--paper);
+        background-image: radial-gradient(circle, var(--dot-color) 1.15px, transparent 1.45px);
+        background-size: 22px 22px;
+        background-position: 16px 18px;
+        box-shadow: var(--shadow-page);
+        border-radius: 3px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+      }
+
+      /* Note Tabs Bar (bujo style) */
+      .tabs-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-block-end: 12px;
+        margin-block-end: 18px;
+        border-block-end: 1.5px dashed var(--rule);
+      }
+
+      .tabs-list {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 1;
+        min-inline-size: 0;
+      }
+
+      .note-tab-wrap {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        border: 1.5px solid var(--rule);
+        background: var(--paper-elevated);
+        max-inline-size: 180px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .note-tab-wrap.is-active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .note-tab-btn {
+        border: 0;
+        background: transparent;
+        padding: 5px 10px 5px 12px;
+        min-block-size: 30px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .note-tab-close {
+        border: 0;
+        background: transparent;
+        padding: 4px 9px 4px 2px;
+        min-block-size: 28px;
+        min-inline-size: 24px;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        cursor: pointer;
+        border-radius: 0 999px 999px 0;
+      }
+
+      .note-tab-close:hover {
+        color: #b4514a;
+      }
+
+      .new-note-btn {
+        border: 1.5px dashed var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 5px 13px;
+        min-block-size: 32px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+      }
+
+      .new-note-btn:hover {
+        background: var(--accent-soft);
+      }
+
+      /* Note Title + Underline */
+      .note-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-block-end: 16px;
+      }
+
+      .title-block {
+        flex: 1;
+        min-inline-size: 200px;
+      }
+
+      .note-title-input {
+        inline-size: 100%;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.8vw, 1.95rem);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        outline: none;
+      }
+
+      .note-title-input::placeholder {
+        color: var(--ink-soft);
+        opacity: 0.6;
+      }
+
+      .note-title-input:focus-visible {
+        outline: 2px dashed var(--accent);
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+
+      .title-underline {
+        inline-size: 148px;
+        border-block-end: 2.5px solid var(--ink);
+        margin-block-start: 7px;
+        border-radius: 2px;
+        transform: rotate(-0.4deg);
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-block-end: 14px;
+        margin-block-end: 16px;
+        border-block-end: 1px solid var(--rule);
+      }
+
+      .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: 30px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1.5px solid var(--rule);
+        background: var(--paper-elevated);
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .filter-btn:hover {
+        color: var(--ink);
+      }
+
+      .filter-btn[aria-pressed="true"] {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: var(--accent-soft);
+      }
+
+      .filter-btn[data-filter="Do"][aria-pressed="true"] {
+        background: var(--do-bg);
+        color: var(--do-fg);
+        border-color: var(--do-border);
+      }
+
+      .filter-btn[data-filter="Keep"][aria-pressed="true"] {
+        background: var(--keep-bg);
+        color: var(--keep-fg);
+        border-color: var(--keep-border);
+      }
+
+      .filter-btn[data-filter="Park"][aria-pressed="true"] {
+        background: var(--park-bg);
+        color: var(--park-fg);
+        border-color: var(--park-border);
+      }
+
+      .filter-btn[data-filter="Trash"][aria-pressed="true"] {
+        background: var(--trash-bg);
+        color: var(--trash-fg);
+        border-color: var(--trash-border);
+      }
+
+      .filter-dot {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        flex: none;
+      }
+
+      .filter-dot[data-tag="Do"] { background: var(--do-fg); }
+      .filter-dot[data-tag="Keep"] { background: var(--keep-fg); }
+      .filter-dot[data-tag="Park"] { background: var(--park-fg); }
+      .filter-dot[data-tag="Trash"] { background: var(--trash-fg); }
+
+      .filter-count {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        opacity: 0.8;
+      }
+
+      .filter-hint {
+        margin-inline-start: auto;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      /* Single Free-Form Dump Editor */
+      .editor-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #editor {
+        flex: 1;
+        min-block-size: 460px;
+        outline: none;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: var(--ink);
+        caret-color: var(--accent);
+        white-space: pre-wrap;
+        word-break: break-word;
+        transition: color 0.18s ease;
+      }
+
+      #editor:empty::before {
+        content: attr(data-placeholder);
+        color: var(--ink-soft);
+        opacity: 0.65;
+        font-style: italic;
+        pointer-events: none;
+      }
+
+      #editor p,
+      #editor div {
+        margin: 0;
+      }
+
+      /* Notion highlight marks */
+      #editor mark.tag-do,
+      #editor mark.tag-keep,
+      #editor mark.tag-park,
+      #editor mark.tag-trash {
+        border-radius: 4px;
+        padding: 1px 4px;
+        cursor: pointer;
+        color: inherit;
+        transition: opacity 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+      }
+
+      #editor mark.tag-do {
+        background: var(--do-bg);
+        color: var(--do-fg);
+      }
+
+      #editor mark.tag-keep {
+        background: var(--keep-bg);
+        color: var(--keep-fg);
+      }
+
+      #editor mark.tag-park {
+        background: var(--park-bg);
+        color: var(--park-fg);
+      }
+
+      #editor mark.tag-trash {
+        background: var(--trash-bg);
+        color: var(--trash-fg);
+        text-decoration: line-through;
+      }
+
+      /* Filtering: highlight only chosen tag and dim all other text & tags */
+      #editor[data-filter="Do"],
+      #editor[data-filter="Keep"],
+      #editor[data-filter="Park"],
+      #editor[data-filter="Trash"] {
+        color: var(--ink-dimmed);
+      }
+
+      #editor[data-filter="Do"] mark:not(.tag-do),
+      #editor[data-filter="Keep"] mark:not(.tag-keep),
+      #editor[data-filter="Park"] mark:not(.tag-park),
+      #editor[data-filter="Trash"] mark:not(.tag-trash) {
+        opacity: 0.2;
+      }
+
+      #editor[data-filter="Do"] mark.tag-do {
+        opacity: 1;
+        background: var(--do-bg);
+        color: var(--do-fg);
+      }
+
+      #editor[data-filter="Keep"] mark.tag-keep {
+        opacity: 1;
+        background: var(--keep-bg);
+        color: var(--keep-fg);
+      }
+
+      #editor[data-filter="Park"] mark.tag-park {
+        opacity: 1;
+        background: var(--park-bg);
+        color: var(--park-fg);
+      }
+
+      #editor[data-filter="Trash"] mark.tag-trash {
+        opacity: 1;
+        background: var(--trash-bg);
+        color: var(--trash-fg);
+      }
+
+      /* Footer tip */
+      .page-footer {
+        margin-block-start: 20px;
+        padding-block-start: 10px;
+        border-block-start: 1px dashed var(--rule);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      /* Floating selection toolbar */
+      #tag-toolbar {
+        position: fixed;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 10px;
+        background: var(--toolbar-bg);
+        border: 1px solid var(--rule);
+        box-shadow: var(--shadow-float);
+      }
+
+      #tag-toolbar[hidden] {
+        display: none;
+      }
+
+      .tb-btn {
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 5px 10px;
+        min-block-size: 28px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: filter 0.12s ease, transform 0.1s ease;
+      }
+
+      .tb-btn:hover {
+        filter: brightness(0.95);
+      }
+
+      .tb-btn[data-tag="Do"] {
+        background: var(--do-bg);
+        color: var(--do-fg);
+        border-color: var(--do-border);
+      }
+
+      .tb-btn[data-tag="Keep"] {
+        background: var(--keep-bg);
+        color: var(--keep-fg);
+        border-color: var(--keep-border);
+      }
+
+      .tb-btn[data-tag="Park"] {
+        background: var(--park-bg);
+        color: var(--park-fg);
+        border-color: var(--park-border);
+      }
+
+      .tb-btn[data-tag="Trash"] {
+        background: var(--trash-bg);
+        color: var(--trash-fg);
+        border-color: var(--trash-border);
+      }
+
+      .tb-btn[data-tag="Clear"] {
+        background: transparent;
+        color: var(--ink-soft);
+        border-color: var(--rule);
+      }
+
+      @media (pointer: coarse) {
+        .tb-btn,
+        .filter-btn,
+        .new-note-btn {
+          min-block-size: 38px;
+        }
+      }
+
+      @media (forced-colors: active) {
+        .notebook-page,
+        .filter-btn,
+        .note-tab-wrap,
+        .new-note-btn,
+        #tag-toolbar,
+        .tb-btn {
+          border: 1px solid CanvasText;
+        }
+
+        #editor[data-filter] {
+          color: GrayText;
+        }
+
+        #editor[data-filter="Do"] mark.tag-do,
+        #editor[data-filter="Keep"] mark.tag-keep,
+        #editor[data-filter="Park"] mark.tag-park,
+        #editor[data-filter="Trash"] mark.tag-trash {
+          color: HighlightText;
+          background: Highlight;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="notebook-page">
+    <nav class="tabs-bar" aria-label="Notes">
+      <div class="tabs-list" id="tabs-list"></div>
+      <button type="button" id="new-note-btn" class="new-note-btn">+ New Note</button>
+    </nav>
+
+    <header class="note-header">
+      <div class="title-block">
+        <label for="note-title" class="visually-hidden">Note title</label>
+        <input
+          id="note-title"
+          type="text"
+          class="note-title-input"
+          placeholder="Untitled note"
+          autocomplete="off"
+        >
+        <div class="title-underline" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <search class="filter-bar" aria-label="Filter highlights by tag">
+      <div id="filter-group" style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Tag filters"></div>
+      <span class="filter-hint" id="filter-hint" aria-live="polite"></span>
+    </search>
+
+    <main class="editor-wrap">
+      <h1 class="visually-hidden">bujo notes editor</h1>
+      <div
+        id="editor"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Note text"
+        spellcheck="true"
+        data-placeholder="Dump everything in your mind... Select any sentence or phrase to highlight it as Do, Keep, Park, or Trash."
+      ></div>
+    </main>
+
+    <footer class="page-footer">
+      <span>Select any sentence to mark it as Do, Keep, Park, or Trash.</span>
+      <span>Click any highlight to change or clear its tag.</span>
+    </footer>
+  </div>
+
+  <div id="tag-toolbar" role="toolbar" aria-label="Tag selected text" hidden>
+    <button type="button" class="tb-btn" data-tag="Do">Do</button>
+    <button type="button" class="tb-btn" data-tag="Keep">Keep</button>
+    <button type="button" class="tb-btn" data-tag="Park">Park</button>
+    <button type="button" class="tb-btn" data-tag="Trash">Trash</button>
+    <button type="button" class="tb-btn" data-tag="Clear" id="tb-clear" hidden>Clear</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'bujo_dump_notes_v1';
+      const TAGS = ['Do', 'Keep', 'Park', 'Trash'];
+      const TAG_CLASS = {
+        Do: 'tag-do',
+        Keep: 'tag-keep',
+        Park: 'tag-park',
+        Trash: 'tag-trash'
+      };
+      const CLASS_TO_TAG = {
+        'tag-do': 'Do',
+        'tag-keep': 'Keep',
+        'tag-park': 'Park',
+        'tag-trash': 'Trash'
+      };
+
+      function makeId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      // Sanitize persisted HTML so only safe text, <br>, <div>, <p>, and tagged <mark> survive.
+      function sanitizeNoteHtml(rawHtml) {
+        if (!rawHtml || typeof rawHtml !== 'string') return '';
+        const parser = new DOMParser();
+        const doc = parser.parseFromString('<div>' + rawHtml + '</div>', 'text/html');
+        const root = doc.body.firstElementChild;
+        if (!root) return '';
+
+        function cleanNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.textContent || '');
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            return null;
+          }
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'br') {
+            return document.createElement('br');
+          }
+          if (tag === 'mark') {
+            const matchedClass = Array.from(node.classList).find((c) => CLASS_TO_TAG[c]);
+            if (matchedClass) {
+              const mark = document.createElement('mark');
+              mark.className = matchedClass;
+              mark.dataset.tag = CLASS_TO_TAG[matchedClass];
+              for (const child of node.childNodes) {
+                const cleaned = cleanNode(child);
+                if (cleaned) mark.appendChild(cleaned);
+              }
+              return mark;
+            }
+          }
+          if (tag === 'div' || tag === 'p') {
+            const block = document.createElement(tag);
+            for (const child of node.childNodes) {
+              const cleaned = cleanNode(child);
+              if (cleaned) block.appendChild(cleaned);
+            }
+            return block;
+          }
+          const frag = document.createDocumentFragment();
+          for (const child of node.childNodes) {
+            const cleaned = cleanNode(child);
+            if (cleaned) frag.appendChild(cleaned);
+          }
+          return frag;
+        }
+
+        const out = document.createElement('div');
+        for (const child of root.childNodes) {
+          const cleaned = cleanNode(child);
+          if (cleaned) out.appendChild(cleaned);
+        }
+        return out.innerHTML;
+      }
+
+      function defaultState() {
+        return {
+          activeNoteId: 'note-welcome',
+          notes: [
+            {
+              id: 'note-welcome',
+              title: 'Brain Dump',
+              html:
+                '<div><mark class="tag-do" data-tag="Do">Ship the weekly notes summary before Friday afternoon.</mark></div>' +
+                '<div><mark class="tag-keep" data-tag="Keep">Highlight sentences directly in the page instead of managing rigid cards.</mark></div>' +
+                '<div><mark class="tag-park" data-tag="Park">Try adding keyboard shortcuts for quick review later.</mark></div>' +
+                '<div><mark class="tag-trash" data-tag="Trash">Old reminder to reorganize desktop icons.</mark></div>' +
+                '<div>Select any sentence here and pick Do, Keep, Park, or Trash.</div>'
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const init = defaultState();
+            saveState(init);
+            return init;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.notes) || parsed.notes.length === 0) {
+            return defaultState();
+          }
+          const notes = parsed.notes
+            .filter((n) => n && typeof n.id === 'string')
+            .map((n) => ({
+              id: n.id,
+              title: typeof n.title === 'string' ? n.title : 'Untitled note',
+              html: sanitizeNoteHtml(typeof n.html === 'string' ? n.html : '')
+            }));
+          if (notes.length === 0) return defaultState();
+          const activeNoteId = notes.some((n) => n.id === parsed.activeNoteId)
+            ? parsed.activeNoteId
+            : notes[0].id;
+          return { activeNoteId, notes };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState(st) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch {
+          // Ignore storage quota issues.
+        }
+      }
+
+      const appState = {
+        ...loadState(),
+        activeFilter: null
+      };
+
+      const tabsList = document.getElementById('tabs-list');
+      const newNoteBtn = document.getElementById('new-note-btn');
+      const titleInput = document.getElementById('note-title');
+      const filterGroup = document.getElementById('filter-group');
+      const filterHint = document.getElementById('filter-hint');
+      const editor = document.getElementById('editor');
+      const toolbar = document.getElementById('tag-toolbar');
+      const tbClear = document.getElementById('tb-clear');
+
+      let savedRange = null;
+      let activeMark = null;
+
+      function getActiveNote() {
+        return appState.notes.find((n) => n.id === appState.activeNoteId) || appState.notes[0];
+      }
+
+      function syncEditorToState() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.html = sanitizeNoteHtml(editor.innerHTML);
+        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+      }
+
+      function renderTabs() {
+        tabsList.replaceChildren();
+        for (const note of appState.notes) {
+          const wrap = document.createElement('div');
+          wrap.className = 'note-tab-wrap' + (note.id === appState.activeNoteId ? ' is-active' : '');
+
+          const tabBtn = document.createElement('button');
+          tabBtn.type = 'button';
+          tabBtn.className = 'note-tab-btn';
+          tabBtn.textContent = note.title.trim() || 'Untitled note';
+          tabBtn.setAttribute('aria-current', note.id === appState.activeNoteId ? 'page' : 'false');
+          tabBtn.addEventListener('click', () => {
+            if (note.id === appState.activeNoteId) return;
+            syncEditorToState();
+            appState.activeNoteId = note.id;
+            saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+            renderAll();
+            editor.focus();
+          });
+          wrap.appendChild(tabBtn);
+
+          if (appState.notes.length > 1) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'note-tab-close';
+            closeBtn.textContent = '✕';
+            closeBtn.setAttribute('aria-label', 'Delete note ' + (note.title.trim() || 'Untitled note'));
+            closeBtn.addEventListener('click', () => {
+              deleteNote(note.id);
+            });
+            wrap.appendChild(closeBtn);
+          }
+
+          tabsList.appendChild(wrap);
+        }
+      }
+
+      function createNewNote() {
+        syncEditorToState();
+        const newNote = {
+          id: makeId(),
+          title: 'Note ' + (appState.notes.length + 1),
+          html: ''
+        };
+        appState.notes.push(newNote);
+        appState.activeNoteId = newNote.id;
+        appState.activeFilter = null;
+        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        renderAll();
+        editor.focus();
+      }
+
+      function deleteNote(noteId) {
+        if (appState.notes.length <= 1) return;
+        const idx = appState.notes.findIndex((n) => n.id === noteId);
+        if (idx === -1) return;
+        appState.notes.splice(idx, 1);
+        if (appState.activeNoteId === noteId) {
+          appState.activeNoteId = appState.notes[Math.max(0, idx - 1)].id;
+        }
+        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        renderAll();
+      }
+
+      function getTagCounts() {
+        const counts = { Do: 0, Keep: 0, Park: 0, Trash: 0 };
+        for (const tag of TAGS) {
+          counts[tag] = editor.querySelectorAll('mark.' + TAG_CLASS[tag]).length;
+        }
+        return counts;
+      }
+
+      function renderFilters() {
+        filterGroup.replaceChildren();
+        const counts = getTagCounts();
+        const totalTags = TAGS.reduce((sum, t) => sum + counts[t], 0);
+
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'filter-btn';
+        allBtn.dataset.filter = 'All';
+        allBtn.setAttribute('aria-pressed', appState.activeFilter === null ? 'true' : 'false');
+        const allLbl = document.createElement('span');
+        allLbl.textContent = 'All';
+        const allCnt = document.createElement('span');
+        allCnt.className = 'filter-count';
+        allCnt.textContent = String(totalTags);
+        allBtn.append(allLbl, allCnt);
+        allBtn.addEventListener('click', () => setFilter(null));
+        filterGroup.appendChild(allBtn);
+
+        for (const tag of TAGS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-btn';
+          btn.dataset.filter = tag;
+          btn.setAttribute('aria-pressed', appState.activeFilter === tag ? 'true' : 'false');
+
+          const dot = document.createElement('span');
+          dot.className = 'filter-dot';
+          dot.dataset.tag = tag;
+          dot.setAttribute('aria-hidden', 'true');
+
+          const lbl = document.createElement('span');
+          lbl.textContent = tag;
+
+          const cnt = document.createElement('span');
+          cnt.className = 'filter-count';
+          cnt.textContent = String(counts[tag]);
+
+          btn.append(dot, lbl, cnt);
+          btn.addEventListener('click', () => setFilter(tag));
+          filterGroup.appendChild(btn);
+        }
+
+        if (appState.activeFilter) {
+          editor.dataset.filter = appState.activeFilter;
+          const matchCount = counts[appState.activeFilter] || 0;
+          filterHint.textContent =
+            'Showing ' + appState.activeFilter + ' (' + matchCount + ') · other text dimmed';
+        } else {
+          delete editor.dataset.filter;
+          filterHint.textContent = '';
+        }
+      }
+
+      function setFilter(tag) {
+        appState.activeFilter = appState.activeFilter === tag ? null : tag;
+        renderFilters();
+      }
+
+      function renderEditorContent() {
+        const note = getActiveNote();
+        titleInput.value = note ? note.title : '';
+        editor.innerHTML = note ? sanitizeNoteHtml(note.html) : '';
+      }
+
+      function renderAll() {
+        hideToolbar();
+        renderTabs();
+        renderEditorContent();
+        renderFilters();
+      }
+
+      // ─── Selection & Tagging ──────────────────────────────────────────────────
+
+      function getMarkAncestor(node) {
+        let cur = node;
+        while (cur && cur !== editor) {
+          if (cur.nodeType === Node.ELEMENT_NODE && cur.tagName === 'MARK') {
+            return cur;
+          }
+          cur = cur.parentNode;
+        }
+        return null;
+      }
+
+      function collectTextSegmentsInRange(range) {
+        const segments = [];
+        const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || node.nodeValue.length === 0) return NodeFilter.FILTER_REJECT;
+            return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+
+        let node;
+        while ((node = walker.nextNode())) {
+          const start = node === range.startContainer ? range.startOffset : 0;
+          const end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+          if (end > start) {
+            segments.push({ node, start, end });
+          }
+        }
+        return segments;
+      }
+
+      function mergeAdjacentMarks(container) {
+        const marks = Array.from(container.querySelectorAll('mark'));
+        for (const mark of marks) {
+          if (!mark.isConnected) continue;
+          const tag = mark.dataset.tag;
+          let next = mark.nextSibling;
+          while (
+            next &&
+            next.nodeType === Node.ELEMENT_NODE &&
+            next.tagName === 'MARK' &&
+            next.dataset.tag === tag
+          ) {
+            while (next.firstChild) {
+              mark.appendChild(next.firstChild);
+            }
+            const toRemove = next;
+            next = next.nextSibling;
+            toRemove.remove();
+          }
+          mark.normalize();
+        }
+      }
+
+      function unwrapMark(mark) {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        while (mark.firstChild) {
+          parent.insertBefore(mark.firstChild, mark);
+        }
+        mark.remove();
+        parent.normalize();
+      }
+
+      function applyTagToRange(range, tag) {
+        const segments = collectTextSegmentsInRange(range);
+        if (segments.length === 0) return;
+
+        for (const { node, start, end } of segments) {
+          const existingMark = getMarkAncestor(node);
+          const fullText = node.nodeValue;
+          const beforeText = fullText.slice(0, start);
+          const midText = fullText.slice(start, end);
+          const afterText = fullText.slice(end);
+
+          if (!midText) continue;
+
+          if (existingMark) {
+            const oldTag = existingMark.dataset.tag;
+            const parent = existingMark.parentNode;
+            if (!parent) continue;
+
+            // Split the existing mark around the selected text node slice
+            const frag = document.createDocumentFragment();
+            if (beforeText) {
+              const bMark = document.createElement('mark');
+              bMark.className = TAG_CLASS[oldTag];
+              bMark.dataset.tag = oldTag;
+              bMark.textContent = beforeText;
+              frag.appendChild(bMark);
+            }
+            if (tag) {
+              const mMark = document.createElement('mark');
+              mMark.className = TAG_CLASS[tag];
+              mMark.dataset.tag = tag;
+              mMark.textContent = midText;
+              frag.appendChild(mMark);
+            } else {
+              frag.appendChild(document.createTextNode(midText));
+            }
+            if (afterText) {
+              const aMark = document.createElement('mark');
+              aMark.className = TAG_CLASS[oldTag];
+              aMark.dataset.tag = oldTag;
+              aMark.textContent = afterText;
+              frag.appendChild(aMark);
+            }
+
+            if (existingMark.childNodes.length === 1) {
+              parent.replaceChild(frag, existingMark);
+            } else {
+              // Rare case where a single mark held multiple text nodes
+              node.parentNode.replaceChild(frag, node);
+            }
+          } else if (tag) {
+            const parent = node.parentNode;
+            if (!parent) continue;
+            const frag = document.createDocumentFragment();
+            if (beforeText) frag.appendChild(document.createTextNode(beforeText));
+            const mark = document.createElement('mark');
+            mark.className = TAG_CLASS[tag];
+            mark.dataset.tag = tag;
+            mark.textContent = midText;
+            frag.appendChild(mark);
+            if (afterText) frag.appendChild(document.createTextNode(afterText));
+            parent.replaceChild(frag, node);
+          }
+        }
+
+        mergeAdjacentMarks(editor);
+        editor.normalize();
+      }
+
+      function applyTagAction(tag) {
+        const chosenTag = tag === 'Clear' ? null : tag;
+
+        if (activeMark && (!savedRange || savedRange.collapsed)) {
+          if (chosenTag === null) {
+            unwrapMark(activeMark);
+          } else {
+            activeMark.className = TAG_CLASS[chosenTag];
+            activeMark.dataset.tag = chosenTag;
+            mergeAdjacentMarks(editor);
+          }
+          activeMark = null;
+        } else if (savedRange && !savedRange.collapsed) {
+          applyTagToRange(savedRange, chosenTag);
+          const sel = window.getSelection();
+          if (sel) sel.removeAllRanges();
+          savedRange = null;
+        }
+
+        hideToolbar();
+        syncEditorToState();
+        renderFilters();
+      }
+
+      function positionToolbarAtRect(rect) {
+        toolbar.hidden = false;
+        const tbRect = toolbar.getBoundingClientRect();
+        const pad = 8;
+        let top = rect.top - tbRect.height - 8;
+        if (top < pad) {
+          top = rect.bottom + 8;
+        }
+        let left = rect.left + rect.width / 2 - tbRect.width / 2;
+        left = Math.max(pad, Math.min(left, window.innerWidth - tbRect.width - pad));
+        toolbar.style.top = Math.round(top) + 'px';
+        toolbar.style.left = Math.round(left) + 'px';
+      }
+
+      function showToolbarForSelection() {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+          if (!activeMark) hideToolbar();
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        if (!editor.contains(range.commonAncestorContainer)) {
+          hideToolbar();
+          return;
+        }
+        if (!range.toString().trim()) {
+          hideToolbar();
+          return;
+        }
+        savedRange = range.cloneRange();
+        activeMark = null;
+        const hasMark = Boolean(
+          getMarkAncestor(range.startContainer) ||
+            getMarkAncestor(range.endContainer) ||
+            Array.from(editor.querySelectorAll('mark')).some((m) => range.intersectsNode(m))
+        );
+        tbClear.hidden = !hasMark;
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0 || rect.height > 0) {
+          positionToolbarAtRect(rect);
+        }
+      }
+
+      function hideToolbar() {
+        toolbar.hidden = true;
+        activeMark = null;
+      }
+
+      // ─── Events ───────────────────────────────────────────────────────────────
+
+      newNoteBtn.addEventListener('click', createNewNote);
+
+      titleInput.addEventListener('input', () => {
+        const note = getActiveNote();
+        if (!note) return;
+        note.title = titleInput.value;
+        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        renderTabs();
+      });
+
+      editor.addEventListener('input', () => {
+        syncEditorToState();
+        renderFilters();
+      });
+
+      // Paste as plain text so external styles don't pollute the dot-grid sheet.
+      editor.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+        if (!text) return;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        const lines = text.split(/\r?\n/);
+        const frag = document.createDocumentFragment();
+        lines.forEach((line, idx) => {
+          if (idx > 0) frag.appendChild(document.createElement('br'));
+          if (line) frag.appendChild(document.createTextNode(line));
+        });
+        const lastNode = frag.lastChild;
+        range.insertNode(frag);
+        if (lastNode) {
+          range.setStartAfter(lastNode);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        syncEditorToState();
+        renderFilters();
+      });
+
+      editor.addEventListener('mouseup', () => {
+        setTimeout(showToolbarForSelection, 10);
+      });
+
+      editor.addEventListener('keyup', () => {
+        showToolbarForSelection();
+      });
+
+      editor.addEventListener('click', (e) => {
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+        const mark = e.target.closest ? e.target.closest('mark') : null;
+        if (mark && editor.contains(mark)) {
+          activeMark = mark;
+          savedRange = null;
+          tbClear.hidden = false;
+          positionToolbarAtRect(mark.getBoundingClientRect());
+        } else {
+          hideToolbar();
+        }
+      });
+
+      toolbar.addEventListener('mousedown', (e) => {
+        // Keep current selection intact when clicking a toolbar button.
+        e.preventDefault();
+      });
+
+      toolbar.addEventListener('click', (e) => {
+        const btn = e.target.closest ? e.target.closest('button[data-tag]') : null;
+        if (!btn) return;
+        applyTagAction(btn.dataset.tag);
+      });
+
+      document.addEventListener('mousedown', (e) => {
+        if (!toolbar.hidden && !toolbar.contains(e.target) && !editor.contains(e.target)) {
+          hideToolbar();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !toolbar.hidden) {
+          hideToolbar();
+        }
+      });
+
+      // Expose clean hooks for verification
+      window.__bujoNotes = {
+        getState: () => ({
+          activeNoteId: appState.activeNoteId,
+          activeFilter: appState.activeFilter,
+          notes: appState.notes.map((n) => ({ ...n }))
+        }),
+        createNewNote,
+        setFilter,
+        applyTagToSelection: applyTagAction
+      };
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
