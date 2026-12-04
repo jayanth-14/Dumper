@@ -227,6 +227,191 @@
         background: var(--accent-soft);
       }
 
+      .index-tab-btn {
+        border: 1.5px solid var(--rule);
+        background: var(--paper-elevated);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 5px 12px;
+        min-block-size: 32px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .index-tab-btn:hover {
+        background: var(--accent-soft);
+      }
+
+      .index-tab-btn.is-active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* Notes Index View */
+      .index-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .index-view[hidden],
+      .editor-view[hidden] {
+        display: none;
+      }
+
+      .editor-view {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .index-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-block-end: 18px;
+      }
+
+      .index-title {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.8vw, 1.95rem);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+      }
+
+      .index-summary {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      .index-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .index-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border-block-end: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+        transition: background-color 0.15s ease;
+      }
+
+      .index-row:hover {
+        background: var(--accent-soft);
+      }
+
+      .index-row-open {
+        flex: 1;
+        min-inline-size: 0;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        text-align: start;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .index-row-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-inline-size: 0;
+      }
+
+      .index-row-title {
+        font-family: var(--font-serif);
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .index-open-badge {
+        flex: none;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--keep-bg);
+        color: var(--keep-fg);
+        border: 1px solid var(--keep-border);
+      }
+
+      .index-row-preview {
+        font-size: 0.86rem;
+        color: var(--ink-soft);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .index-row-tags {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+      }
+
+      .index-tag-chip {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+      }
+
+      .index-tag-chip[data-tag="Do"] { background: var(--do-bg); color: var(--do-fg); }
+      .index-tag-chip[data-tag="Keep"] { background: var(--keep-bg); color: var(--keep-fg); }
+      .index-tag-chip[data-tag="Park"] { background: var(--park-bg); color: var(--park-fg); }
+      .index-tag-chip[data-tag="Trash"] { background: var(--trash-bg); color: var(--trash-fg); }
+
+      .index-delete-btn {
+        border: 0;
+        background: transparent;
+        min-block-size: 28px;
+        min-inline-size: 28px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        cursor: pointer;
+        flex: none;
+      }
+
+      .index-delete-btn:hover {
+        color: #b4514a;
+        background: rgba(180, 81, 74, 0.12);
+      }
+
+      .index-empty {
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-style: italic;
+        border: 1.5px dashed var(--rule);
+        border-radius: 8px;
+      }
+
       /* Note Title + Underline */
       .note-header {
         display: flex;
@@ -585,46 +770,61 @@
 <body>
   <div class="notebook-page">
     <nav class="tabs-bar" aria-label="Notes">
-      <div class="tabs-list" id="tabs-list"></div>
+      <div class="tabs-list" id="tabs-list">
+        <button type="button" id="index-tab-btn" class="index-tab-btn">Index</button>
+      </div>
       <button type="button" id="new-note-btn" class="new-note-btn">+ New Note</button>
     </nav>
 
-    <header class="note-header">
-      <div class="title-block">
-        <label for="note-title" class="visually-hidden">Note title</label>
-        <input
-          id="note-title"
-          type="text"
-          class="note-title-input"
-          placeholder="Untitled note"
-          autocomplete="off"
-        >
-        <div class="title-underline" aria-hidden="true"></div>
-      </div>
-    </header>
+    <section id="index-view" class="index-view" aria-labelledby="index-heading" hidden>
+      <header class="index-header">
+        <div>
+          <h1 id="index-heading" class="index-title">Notes Index</h1>
+          <div class="title-underline" aria-hidden="true"></div>
+        </div>
+        <span id="index-summary" class="index-summary"></span>
+      </header>
+      <ul id="index-list" class="index-list" role="list"></ul>
+    </section>
 
-    <search class="filter-bar" aria-label="Filter highlights by tag">
-      <div id="filter-group" style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Tag filters"></div>
-      <span class="filter-hint" id="filter-hint" aria-live="polite"></span>
-    </search>
+    <div id="editor-view" class="editor-view">
+      <header class="note-header">
+        <div class="title-block">
+          <label for="note-title" class="visually-hidden">Note title</label>
+          <input
+            id="note-title"
+            type="text"
+            class="note-title-input"
+            placeholder="Untitled note"
+            autocomplete="off"
+          >
+          <div class="title-underline" aria-hidden="true"></div>
+        </div>
+      </header>
 
-    <main class="editor-wrap">
-      <h1 class="visually-hidden">bujo notes editor</h1>
-      <div
-        id="editor"
-        contenteditable="true"
-        role="textbox"
-        aria-multiline="true"
-        aria-label="Note text"
-        spellcheck="true"
-        data-placeholder="Dump everything in your mind... Select any sentence or phrase to highlight it as Do, Keep, Park, or Trash."
-      ></div>
-    </main>
+      <search class="filter-bar" aria-label="Filter highlights by tag">
+        <div id="filter-group" style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Tag filters"></div>
+        <span class="filter-hint" id="filter-hint" aria-live="polite"></span>
+      </search>
 
-    <footer class="page-footer">
-      <span>Select any sentence to mark it as Do, Keep, Park, or Trash.</span>
-      <span>Click any highlight to change or clear its tag.</span>
-    </footer>
+      <main class="editor-wrap">
+        <h1 class="visually-hidden">bujo notes editor</h1>
+        <div
+          id="editor"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Note text"
+          spellcheck="true"
+          data-placeholder="Dump everything in your mind... Select any sentence or phrase to highlight it as Do, Keep, Park, or Trash."
+        ></div>
+      </main>
+
+      <footer class="page-footer">
+        <span>Select any sentence to mark it as Do, Keep, Park, or Trash.</span>
+        <span>Click any highlight to change or clear its tag.</span>
+      </footer>
+    </div>
   </div>
 
   <div id="tag-toolbar" role="toolbar" aria-label="Tag selected text" hidden>
@@ -719,7 +919,9 @@
 
       function defaultState() {
         return {
+          view: 'editor',
           activeNoteId: 'note-welcome',
+          openTabIds: ['note-welcome'],
           notes: [
             {
               id: 'note-welcome',
@@ -744,7 +946,7 @@
             return init;
           }
           const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.notes) || parsed.notes.length === 0) {
+          if (!parsed || !Array.isArray(parsed.notes)) {
             return defaultState();
           }
           const notes = parsed.notes
@@ -754,14 +956,32 @@
               title: typeof n.title === 'string' ? n.title : 'Untitled note',
               html: sanitizeNoteHtml(typeof n.html === 'string' ? n.html : '')
             }));
-          if (notes.length === 0) return defaultState();
-          const activeNoteId = notes.some((n) => n.id === parsed.activeNoteId)
-            ? parsed.activeNoteId
-            : notes[0].id;
-          return { activeNoteId, notes };
+          const noteIds = new Set(notes.map((n) => n.id));
+          let openTabIds;
+          if (Array.isArray(parsed.openTabIds)) {
+            openTabIds = parsed.openTabIds.filter((id) => noteIds.has(id));
+          } else {
+            openTabIds = notes.map((n) => n.id);
+          }
+          const activeNoteId =
+            parsed.activeNoteId && openTabIds.includes(parsed.activeNoteId)
+              ? parsed.activeNoteId
+              : openTabIds[0] || null;
+          const view =
+            parsed.view === 'index' || !activeNoteId ? 'index' : 'editor';
+          return { view, activeNoteId, openTabIds, notes };
         } catch {
           return defaultState();
         }
+      }
+
+      function persistState() {
+        saveState({
+          view: appState.view,
+          activeNoteId: appState.activeNoteId,
+          openTabIds: appState.openTabIds,
+          notes: appState.notes
+        });
       }
 
       function saveState(st) {
@@ -778,7 +998,12 @@
       };
 
       const tabsList = document.getElementById('tabs-list');
+      const indexTabBtn = document.getElementById('index-tab-btn');
       const newNoteBtn = document.getElementById('new-note-btn');
+      const indexView = document.getElementById('index-view');
+      const indexList = document.getElementById('index-list');
+      const indexSummary = document.getElementById('index-summary');
+      const editorView = document.getElementById('editor-view');
       const titleInput = document.getElementById('note-title');
       const filterGroup = document.getElementById('filter-group');
       const filterHint = document.getElementById('filter-hint');
@@ -790,51 +1015,92 @@
       let activeMark = null;
 
       function getActiveNote() {
-        return appState.notes.find((n) => n.id === appState.activeNoteId) || appState.notes[0];
+        if (!appState.activeNoteId) return null;
+        return appState.notes.find((n) => n.id === appState.activeNoteId) || null;
       }
 
       function syncEditorToState() {
+        if (appState.view !== 'editor') return;
         const note = getActiveNote();
         if (!note) return;
         note.html = sanitizeNoteHtml(editor.innerHTML);
-        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        persistState();
       }
 
       function renderTabs() {
-        tabsList.replaceChildren();
-        for (const note of appState.notes) {
+        tabsList.replaceChildren(indexTabBtn);
+        indexTabBtn.classList.toggle('is-active', appState.view === 'index');
+        indexTabBtn.setAttribute('aria-current', appState.view === 'index' ? 'page' : 'false');
+
+        for (const tabId of appState.openTabIds) {
+          const note = appState.notes.find((n) => n.id === tabId);
+          if (!note) continue;
+
+          const isActive = appState.view === 'editor' && note.id === appState.activeNoteId;
           const wrap = document.createElement('div');
-          wrap.className = 'note-tab-wrap' + (note.id === appState.activeNoteId ? ' is-active' : '');
+          wrap.className = 'note-tab-wrap' + (isActive ? ' is-active' : '');
 
           const tabBtn = document.createElement('button');
           tabBtn.type = 'button';
           tabBtn.className = 'note-tab-btn';
           tabBtn.textContent = note.title.trim() || 'Untitled note';
-          tabBtn.setAttribute('aria-current', note.id === appState.activeNoteId ? 'page' : 'false');
-          tabBtn.addEventListener('click', () => {
-            if (note.id === appState.activeNoteId) return;
-            syncEditorToState();
-            appState.activeNoteId = note.id;
-            saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
-            renderAll();
-            editor.focus();
-          });
+          tabBtn.setAttribute('aria-current', isActive ? 'page' : 'false');
+          tabBtn.addEventListener('click', () => openNote(note.id));
           wrap.appendChild(tabBtn);
 
-          if (appState.notes.length > 1) {
-            const closeBtn = document.createElement('button');
-            closeBtn.type = 'button';
-            closeBtn.className = 'note-tab-close';
-            closeBtn.textContent = '✕';
-            closeBtn.setAttribute('aria-label', 'Delete note ' + (note.title.trim() || 'Untitled note'));
-            closeBtn.addEventListener('click', () => {
-              deleteNote(note.id);
-            });
-            wrap.appendChild(closeBtn);
-          }
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'note-tab-close';
+          closeBtn.textContent = '✕';
+          closeBtn.setAttribute('aria-label', 'Close tab ' + (note.title.trim() || 'Untitled note'));
+          closeBtn.addEventListener('click', () => closeTab(note.id));
+          wrap.appendChild(closeBtn);
 
           tabsList.appendChild(wrap);
         }
+      }
+
+      function openNote(noteId) {
+        const note = appState.notes.find((n) => n.id === noteId);
+        if (!note) return;
+        syncEditorToState();
+        if (!appState.openTabIds.includes(noteId)) {
+          appState.openTabIds.push(noteId);
+        }
+        appState.activeNoteId = noteId;
+        appState.view = 'editor';
+        appState.activeFilter = null;
+        persistState();
+        renderAll();
+        editor.focus();
+      }
+
+      function openIndex() {
+        syncEditorToState();
+        appState.view = 'index';
+        persistState();
+        renderAll();
+      }
+
+      function closeTab(noteId) {
+        syncEditorToState();
+        const tabIdx = appState.openTabIds.indexOf(noteId);
+        if (tabIdx === -1) return;
+        appState.openTabIds.splice(tabIdx, 1);
+
+        if (appState.activeNoteId === noteId) {
+          if (appState.openTabIds.length > 0) {
+            const nextIdx = Math.min(tabIdx, appState.openTabIds.length - 1);
+            appState.activeNoteId = appState.openTabIds[nextIdx];
+            appState.view = 'editor';
+          } else {
+            appState.activeNoteId = null;
+            appState.view = 'index';
+          }
+          appState.activeFilter = null;
+        }
+        persistState();
+        renderAll();
       }
 
       function createNewNote() {
@@ -845,23 +1111,120 @@
           html: ''
         };
         appState.notes.push(newNote);
+        appState.openTabIds.push(newNote.id);
         appState.activeNoteId = newNote.id;
+        appState.view = 'editor';
         appState.activeFilter = null;
-        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        persistState();
         renderAll();
         editor.focus();
       }
 
       function deleteNote(noteId) {
-        if (appState.notes.length <= 1) return;
         const idx = appState.notes.findIndex((n) => n.id === noteId);
         if (idx === -1) return;
         appState.notes.splice(idx, 1);
+        appState.openTabIds = appState.openTabIds.filter((id) => id !== noteId);
+
         if (appState.activeNoteId === noteId) {
-          appState.activeNoteId = appState.notes[Math.max(0, idx - 1)].id;
+          appState.activeNoteId = appState.openTabIds[0] || null;
+          if (!appState.activeNoteId) {
+            appState.view = 'index';
+          }
         }
-        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        persistState();
         renderAll();
+      }
+
+      function summarizeNote(note) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = sanitizeNoteHtml(note.html);
+        const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+        const counts = {};
+        for (const tag of TAGS) {
+          const c = tmp.querySelectorAll('mark.' + TAG_CLASS[tag]).length;
+          if (c > 0) counts[tag] = c;
+        }
+        return { preview: text, counts };
+      }
+
+      function renderIndex() {
+        indexList.replaceChildren();
+        const total = appState.notes.length;
+        const openCount = appState.openTabIds.length;
+        indexSummary.textContent =
+          (total === 1 ? '1 saved note' : total + ' saved notes') +
+          ' · ' +
+          openCount +
+          ' open';
+
+        if (total === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'index-empty';
+          empty.textContent = 'No saved notes yet. Click "+ New Note" to start writing.';
+          indexList.appendChild(empty);
+          return;
+        }
+
+        for (const note of appState.notes) {
+          const { preview, counts } = summarizeNote(note);
+          const isOpen = appState.openTabIds.includes(note.id);
+
+          const li = document.createElement('li');
+          li.className = 'index-row';
+          li.dataset.noteId = note.id;
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'index-row-open';
+          openBtn.addEventListener('click', () => openNote(note.id));
+
+          const top = document.createElement('div');
+          top.className = 'index-row-top';
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'index-row-title';
+          titleEl.textContent = note.title.trim() || 'Untitled note';
+          top.appendChild(titleEl);
+
+          if (isOpen) {
+            const badge = document.createElement('span');
+            badge.className = 'index-open-badge';
+            badge.textContent = 'OPEN';
+            top.appendChild(badge);
+          }
+
+          const previewEl = document.createElement('span');
+          previewEl.className = 'index-row-preview';
+          previewEl.textContent = preview || 'Empty note';
+
+          openBtn.append(top, previewEl);
+          li.appendChild(openBtn);
+
+          const tagEntries = Object.entries(counts);
+          if (tagEntries.length > 0) {
+            const tagsWrap = document.createElement('div');
+            tagsWrap.className = 'index-row-tags';
+            for (const [tag, count] of tagEntries) {
+              const chip = document.createElement('span');
+              chip.className = 'index-tag-chip';
+              chip.dataset.tag = tag;
+              chip.textContent = tag + ' ' + count;
+              tagsWrap.appendChild(chip);
+            }
+            li.appendChild(tagsWrap);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'index-delete-btn';
+          delBtn.textContent = '✕';
+          delBtn.setAttribute('aria-label', 'Delete note ' + (note.title.trim() || 'Untitled note'));
+          delBtn.addEventListener('click', () => deleteNote(note.id));
+          li.appendChild(delBtn);
+
+          indexList.appendChild(li);
+        }
       }
 
       function getTagCounts() {
@@ -940,8 +1303,16 @@
       function renderAll() {
         hideToolbar();
         renderTabs();
-        renderEditorContent();
-        renderFilters();
+        if (appState.view === 'index' || !getActiveNote()) {
+          indexView.hidden = false;
+          editorView.hidden = true;
+          renderIndex();
+        } else {
+          indexView.hidden = true;
+          editorView.hidden = false;
+          renderEditorContent();
+          renderFilters();
+        }
       }
 
       // ─── Selection & Tagging ──────────────────────────────────────────────────
@@ -1153,13 +1524,14 @@
 
       // ─── Events ───────────────────────────────────────────────────────────────
 
+      indexTabBtn.addEventListener('click', openIndex);
       newNoteBtn.addEventListener('click', createNewNote);
 
       titleInput.addEventListener('input', () => {
         const note = getActiveNote();
         if (!note) return;
         note.title = titleInput.value;
-        saveState({ activeNoteId: appState.activeNoteId, notes: appState.notes });
+        persistState();
         renderTabs();
       });
 
@@ -1243,11 +1615,17 @@
       // Expose clean hooks for verification
       window.__bujoNotes = {
         getState: () => ({
+          view: appState.view,
           activeNoteId: appState.activeNoteId,
+          openTabIds: [...appState.openTabIds],
           activeFilter: appState.activeFilter,
           notes: appState.notes.map((n) => ({ ...n }))
         }),
         createNewNote,
+        openNote,
+        closeTab,
+        openIndex,
+        deleteNote,
         setFilter,
         applyTagToSelection: applyTagAction
       };
